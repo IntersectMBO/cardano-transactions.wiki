@@ -1,6 +1,8 @@
 ## Overview
 
-In this example we will be using `cardano-tx` and `cardano-wallet` command line tools to construct and then send transaction on cardano byron [testnet](https://testnets.cardano.org/en/cardano/byron/).
+In this example we will be using `cardano-tx` and `cardano-wallet` command line tools to construct and then send transaction on Cardano Byron [Testnet](https://testnets.cardano.org/en/cardano/byron/).
+
+[Cardano-wallet](https://github.com/input-output-hk/cardano-wallet) binary can be downloaded from its [release page](https://github.com/input-output-hk/cardano-wallet/releases).
 
 ### Starting cardano-node and cardano-wallet server
 
@@ -30,7 +32,7 @@ In this example, funds were sent to this address as the second output of a trans
 
 The transaction needs to be signed with the key owning funds at the address.
 
-We can use [cardano-wallet's](https://github.com/input-output-hk/cardano-wallet) CLI utility to get the key that we use for signing out transaction. The latest binary can be downloaded from its [release page](https://github.com/input-output-hk/cardano-wallet/releases).
+We can use `cardano-wallet` CLI utility to get the key that we'll use for signing our transaction. 
 
 ```
 ROOT=$(cardano-wallet key root --wallet-style icarus \
@@ -53,8 +55,9 @@ In this example we will be sending 1 lovelace to a destination address `2cWKMJem
  ```
  10000000 - 1 - fee
  ``` 
- 
-We can check the fee using `cardano-wallet` CLI:
+The fees on on Byron testnet can be calculated using the following [formula](https://docs.cardano.org/cardano/transaction-fees/#minimal-transaction-fees).
+
+We can also check the fee using `cardano-wallet` CLI:
 ```
 cardano-wallet transaction fees 761ddaf7760aaf9c98cd8956417760c4b7f2c656 \
     --payment 1@2cWKMJemoBajjWtQf8kVfCYMmaHbarDKLriPeMw3shDg1o2eQ19KfNKuU4nPvGYpUJppR
