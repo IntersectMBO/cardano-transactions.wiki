@@ -1,6 +1,6 @@
 ## Overview
 
-This is an exemplary usage of `cardano-tx` and `cardano-wallet` command line tools to construct and send transaction on cardano byron [testnet](https://testnets.cardano.org/en/cardano/byron/).
+In this example we will be using `cardano-tx` and `cardano-wallet` command line tools to construct and then send transaction on cardano byron [testnet](https://testnets.cardano.org/en/cardano/byron/).
 
 ### Starting cardano-node and cardano-wallet server
 
