@@ -1,4 +1,4 @@
-## Submitting transaction with cardano-tx and cardano-wallet
+## Overview
 
 This is an exemplary usage of `cardano-tx` and `cardano-wallet` command line tools to construct and send transaction on cardano byron [testnet](https://testnets.cardano.org/en/cardano/byron/).
 
