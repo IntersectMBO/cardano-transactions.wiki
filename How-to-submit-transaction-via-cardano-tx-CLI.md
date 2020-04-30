@@ -55,7 +55,7 @@ In this example we will be sending 1 lovelace to a destination address `2cWKMJem
  ```
  10000000 - 1 - fee
  ``` 
-The fees on on Byron testnet can be calculated using the following [formula](https://docs.cardano.org/cardano/transaction-fees/#minimal-transaction-fees).
+The fees on Byron testnet can be calculated using the following [formula](https://docs.cardano.org/cardano/transaction-fees/#minimal-transaction-fees).
 
 We can also check the fee using `cardano-wallet` CLI:
 ```
