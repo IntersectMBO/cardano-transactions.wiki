@@ -35,10 +35,9 @@ The transaction needs to be signed with the key owning funds at the address.
 We can use `cardano-wallet` CLI utility to get the key that we'll use for signing our transaction. 
 
 ```
-ROOT=$(cardano-wallet key root --wallet-style icarus \
-    fit today convince mixture crumble design identify swim jelly charge vast expect below science stove)
-
-XPRV=$(cardano-wallet key child --path 44H/1815H/0H/0/0 $ROOT)
+cardano-wallet key root --wallet-style icarus \
+    fit today convince mixture crumble design identify swim jelly charge vast expect below science stove \
+    | cardano-wallet key child --path 44H/1815H/0H/0/0
 ```
 
 > :information_source: Since this was the first external address of our wallet, we know that the derivation path of the underlying private key is `44H/1815H/0H/0/0`. The second address would be `44H/1815H/0H/0/1` and so forth...
