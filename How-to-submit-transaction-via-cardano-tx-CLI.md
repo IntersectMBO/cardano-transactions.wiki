@@ -1,6 +1,6 @@
 ## Overview
 
-In this example we will be using `cardano-tx` and `cardano-wallet` command line tools to construct and then send transaction on Cardano Byron [Testnet](https://testnets.cardano.org/en/cardano/byron/).
+In this example we will be using `cardano-address`, `cardano-tx` and `cardano-wallet` command line tools to construct and then send transaction on Cardano [Testnet](https://testnets.cardano.org/en/cardano/overview/).
 
 [Cardano-wallet](https://github.com/input-output-hk/cardano-wallet) binary can be downloaded from its [release page](https://github.com/input-output-hk/cardano-wallet/releases).
 
@@ -17,29 +17,35 @@ It is however not needed for constructing a transaction via `cardano-tx`.
 In the example we will be using an Icarus sequential wallet identified by following mnemonic sentence:
 
 ```
-fit today convince mixture crumble design identify swim jelly charge vast expect below science stove
+theme book settle across rhythm year riot primary day sudden nest develop purpose check stove
 ```
 
-The balance of the wallet is 10 ADA (10 000 000 Lovelace). All funds are placed on the *first* address of the wallet:
+The balance of the wallet is 10 ADA (10 000 000 Lovelace). All funds are placed on the *first* address of the wallet, which we can derive using `cardano-address` utility:
 
+Let's assume that our mnemonic phrase is saved in a file: `icarus_phrase.prv`.
 ```
-2cWKMJemoBaiixhDwzTcKdsubvquPmrsvMa29ZURf7CqjwJV9yQmW411MrWWdAj4Mfgc5
+cat icarus_phrase.prv \
+| cardano-address key from-recovery-phrase Icarus \
+| cardano-address key child 44H/1815H/0H/0/0 \
+| cardano-address key public \
+| cardano-address address bootstrap --network-tag testnet
+
+2cWKMJemoBakRJh43zNuFrkjApyUVVjQn2eFkjfSdfye4JLzfK9zSngUSvTT1P4TNWB79
 ```
 
-In this example, funds were sent to this address as the second output of a transaction with id `1d4ca4d72a1e02fbb79bec42392d9eb3da179f8a2316fd9e9a5ffe9c441d8bce`. On a 0-based index, it makes it the output #1.
+In this example, funds were sent to this address as the second output of a transaction with id `29657703d662e9c36845c2f61505e96e92128605ff9eb4b635ec659ed4998625`. On a 0-based index, it makes it the output #1.
 
 #### Signing key
 
 The transaction needs to be signed with the key owning funds at the address.
 
-We can use `cardano-wallet` CLI utility to get the key that we'll use for signing our transaction. 
+We can use `cardano-addresses` CLI utility to get the key that we'll use for signing our transaction. 
 
 ```
-cardano-wallet key root --wallet-style icarus \
-    fit today convince mixture crumble design identify swim jelly charge vast expect below science stove \
-    | cardano-wallet key child --path 44H/1815H/0H/0/0
+XPRV=`cat icarus_phrase.prv \
+| cardano-address key from-recovery-phrase Icarus \
+| cardano-address key child 44H/1815H/0H/0/0 --base16`
 ```
-
 > :information_source: Since this was the first external address of our wallet, we know that the derivation path of the underlying private key is `44H/1815H/0H/0/0`. The second address would be `44H/1815H/0H/0/1` and so forth...
  
 #### :warning: Change address :warning:
@@ -48,30 +54,54 @@ Before we send transaction we need to specify the change, i.e. the how much of t
 
 This is **extremely** important! if we don't specify the change all remaining funds will be lost and we end up with balance 0 on our wallet after the transaction.
 
+First, let's derive a change address using `cardano-address`:
+```
+echo "theme book settle across rhythm year riot primary day sudden nest develop purpose check stove" \
+| cardano-address key from-recovery-phrase Icarus \
+| cardano-address key child 44H/1815H/0H/0/1 \
+| cardano-address key public \
+| cardano-address address bootstrap --network-tag testnet
+
+2cWKMJemoBajEoat816orhcEnFnkgdPgjKS3mwtg4Ccto8mu1odk6KJrfmtx9CkpUuXHp
+```
+
+
+
 The change is calculated as `total_balance - amount_to_be_sent - fee`.
 
-In this example we will be sending 1 lovelace to a destination address `2cWKMJemoBajjWtQf8kVfCYMmaHbarDKLriPeMw3shDg1o2eQ19KfNKuU4nPvGYpUJppR`. As stated before the source wallet has total balance of 10 000 000 lovelaces, therefore the amount to be send back as a change should be:
+In this example we will be sending 1 ADA (1000 lovelace) to a destination address `2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1`. As stated before the source wallet has total balance of 10 ADA (10 000 000 lovelaces), therefore the amount to be send back as a change should be:
  ```
- 10000000 - 1 - fee
+ 10000000 - 1000 - fee
  ``` 
-The fees on Byron testnet can be calculated using the following [formula](https://docs.cardano.org/cardano/transaction-fees/#minimal-transaction-fees).
 
-We can also check the fee using `cardano-wallet` CLI:
+We can check the fee using `cardano-wallet` API:
 ```
-cardano-wallet transaction fees 761ddaf7760aaf9c98cd8956417760c4b7f2c656 \
-    --payment 1@2cWKMJemoBajjWtQf8kVfCYMmaHbarDKLriPeMw3shDg1o2eQ19KfNKuU4nPvGYpUJppR
 
+curl  -X POST http://localhost:8090/v2/byron-wallets/e7d4416c1c8e1c7a8fb7639c1145f5b3d4d8b1cf/payment-fees \
+-H "Content-Type: application/json; charset=utf-8" \
+-d '{
+"payments": [
+{
+"address": "2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1",
+"amount": { "quantity": 1000000, "unit": "lovelace" }
+} ] }' | jq
+
+......
 Ok.
 {
-    "amount": {
-        "quantity": 168433,
-        "unit": "lovelace"
-    }
+  "estimated_min": {
+    "quantity": 169769,
+    "unit": "lovelace"
+  },
+  "estimated_max": {
+    "quantity": 169769,
+    "unit": "lovelace"
+  }
 }
 ```
 Ok, so finally the change should be:
 ```
-10000000 - 1 - 168433 = 9831566
+10000000 - 1000000 - 169769 = 8830231
 ```
 
 #### Constructing a transaction
@@ -79,9 +109,9 @@ Ok, so finally the change should be:
 Finally we can construct transaction using `cardano-tx` CLI.
 ```
 cardano-tx empty 1097911063 \
-  | cardano-tx add-input 1 1d4ca4d72a1e02fbb79bec42392d9eb3da179f8a2316fd9e9a5ffe9c441d8bce \
-  | cardano-tx add-output 1 2cWKMJemoBajjWtQf8kVfCYMmaHbarDKLriPeMw3shDg1o2eQ19KfNKuU4nPvGYpUJppR \
-  | cardano-tx add-output 9831566 2cWKMJemoBajdXf1pQf2yUEsryKamaSDQ4RWW6Qq24yrufD3GJ2ioq3oEdmUce78f7qbu \
+  | cardano-tx add-input 1 29657703d662e9c36845c2f61505e96e92128605ff9eb4b635ec659ed4998625 \
+  | cardano-tx add-output 1000000 2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1 \
+  | cardano-tx add-output 8830231 2cWKMJemoBajEoat816orhcEnFnkgdPgjKS3mwtg4Ccto8mu1odk6KJrfmtx9CkpUuXHp \
   | cardano-tx lock \
   | cardano-tx sign-with $XPRV \
   | cardano-tx serialize --base16
@@ -89,9 +119,9 @@ cardano-tx empty 1097911063 \
 |command|explanation  |
 |--|--|
 | `cardano-tx empty 1097911063` | Specify Network Magic for Testnet. |
-| `cardano-tx add-input 1 1d4ca4d72...` | The input for the transaction to be send will come from this particular transaction id that is already in_ledger for the source wallet.   |
-| `cardano-tx add-output 1 2cWKMJemoBajjW...` | We will be sending 1 lovelace to this destination address. |
-| `cardano-tx add-output 9831566 2cWKMJemoBajdX...` | We need to send the remaining change back to the source wallet `(10000000 - 1 - 168433 = 9831566)`|
+| `cardano-tx add-input 1 2965770...` | The input for the transaction to be send will come from this particular transaction id that is already in_ledger for the source wallet.   |
+| `cardano-tx add-output 1000000 2cWKMJemoBaj...` | We will be sending 1 ADA to this destination address. |
+| `cardano-tx add-output 8830231 2cWKMJemoBaj...` | We need to send the remaining change back to the source wallet `10000000 - 1000000 - 169769 = 8830231`|
 | `cardano-tx lock` | Lock the transaction, so it can be signed. |
 | `cardano-tx sign-with $XPRV` | Sign transaction. |
 | `cardano-tx serialize --base16` | Serialize it, so it can be submitted via `cardano-wallet`. |
@@ -100,7 +130,7 @@ cardano-tx empty 1097911063 \
 
 Now we can send the transaction over using `cardano-wallet transaction submit`:
 ```
-cardano-wallet transaction submit 82839f8200d81858248258201d4ca4d72a1e02fbb79bec42392d9eb3da179f8a2316fd9e9a5ffe9c441d8bce01ff9f8282d818582883581c9c19ec69f7d3acad269e4bbbfcad67129c268bd772060b426b7e23cba102451a4170cb17001a1c281652018282d818582883581c95eaa323cac6cd8916a02c58b133d9b576ceb7bcb1f8c0716a701118a102451a4170cb17001a5e6fce581a0096048effa0818200d8185885825840b8cdd384ec1ef3dffe4db999d6bfce40afaa964543e2e1592c932f552fe9e8301233bbc1f45472837b904b719db5d32d947ec521e7fccd1aec6ad6cf884fc45858403964714f761d79a67b34c8e1fcc337af6ef44a894e6e740927dbec86d1be63e9987dc9ceb7905a53a0ddddf3a9ea4508e41a02d18ed3994461eb20cb0ba2710b
+cardano-wallet transaction submit 82839f8200d818582482582029657703d662e9c36845c2f61505e96e92128605ff9eb4b635ec659ed499862501ff9f8282d818582883581c8011d974e8746a3b83cf145cde56b0053ad3fbe6dc62c5ab97f42309a102451a4170cb17001afb04e5681a000f42408282d818582883581c7e708fd52abd2263f453c0a4fdc4713a024f33fcd0acd25f058a01cda102451a4170cb17001a212741771a0086bd17ffa0818200d818588582584065eca1dee6ba9b2ef4c8515d430d800e9a2e4628062083da3f3c327eb0dccc2410723b6c2ab4b18feffe6931140d1d2ecfeb6a28ea6f0ec9fe6a5e9ac4838fd0584093f745130999ab80411b5899a39358ff3bebe470952d222b0f394bb169e1effef06587e92b38276542684583dc0eef6a9cee5acf8d1d491535dd841c5eaf5209
 Ok.
 {
     "id": "e26e56411e10282700313e66dbe04b2f3fc201378417d2d135bca0f34df52e5c"
