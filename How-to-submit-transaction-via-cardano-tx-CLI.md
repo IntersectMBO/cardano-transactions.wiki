@@ -81,9 +81,9 @@ addr_test1vq7jm88trfrmcxmzkaycefykk948kjaucmvhah5ph2rzr6ccwd4rn
 
 The change is calculated as `total_balance - amount_to_be_sent - fee`.
 
-In this example we will be sending 1 ADA (1000 lovelace) to a destination address `2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1`. As stated before the source wallet has total balance of 10 ADA (10 000 000 lovelaces), therefore the amount to be send back as a change should be:
+In this example we will be sending 1 ADA (1000000 lovelace) to a destination address `2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1`. As stated before the source wallet has total balance of 10 ADA (10 000 000 lovelaces), therefore the amount to be send back as a change should be:
  ```
- 10000000 - 1000 - fee
+ 10000000 - 1000000 - fee
  ``` 
 
 We can check the fee using `cardano-wallet` API:
@@ -216,9 +216,9 @@ cat root.prv\
 
 The change is calculated as `total_balance - amount_to_be_sent - fee`.
 
-In this example we will be sending 1 ADA (1000 lovelace) to a destination address `2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1`. As stated before the source wallet has total balance of 10 ADA (10 000 000 lovelaces), therefore the amount to be send back as a change should be:
+In this example we will be sending 1 ADA (1000000 lovelace) to a destination address `2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1`. As stated before the source wallet has total balance of 10 ADA (10 000 000 lovelaces), therefore the amount to be send back as a change should be:
  ```
- 10000000 - 1000 - fee
+ 10000000 - 1000000 - fee
  ``` 
 
 We can check the fee using `cardano-wallet` API:
@@ -348,9 +348,9 @@ echo "theme book settle across rhythm year riot primary day sudden nest develop 
 
 The change is calculated as `total_balance - amount_to_be_sent - fee`.
 
-In this example we will be sending 1 ADA (1000 lovelace) to a destination address `2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1`. As stated before the source wallet has total balance of 10 ADA (10 000 000 lovelaces), therefore the amount to be send back as a change should be:
+In this example we will be sending 1 ADA (1000000 lovelace) to a destination address `2cWKMJemoBajGP6n7JUo52neaRtxHTCWF1R9q7uA8PvexKFKvMMGvEAF9fSMCdzJZUUj1`. As stated before the source wallet has total balance of 10 ADA (10 000 000 lovelaces), therefore the amount to be send back as a change should be:
  ```
- 10000000 - 1000 - fee
+ 10000000 - 1000000 - fee
  ``` 
 
 We can check the fee using `cardano-wallet` API:
