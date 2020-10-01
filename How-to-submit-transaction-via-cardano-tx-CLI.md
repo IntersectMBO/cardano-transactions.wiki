@@ -1,8 +1,11 @@
 ## Overview
 
-In this example we will be using `cardano-address`, `cardano-tx` and `cardano-wallet` command line tools to construct and then send transaction on Cardano [Testnet](https://testnets.cardano.org/en/cardano/overview/).
+In this example we will be using `cardano-address`, `cardano-tx` and `cardano-wallet` command line tools to construct and then send transaction on Cardano [Testnet](https://testnets.cardano.org/en/cardano/overview/). We will show how to:
+ - derive addresses from the known mnemonic sentences with `cardano-address`
+ - construct transaction step by step using `cardano-tx`
+ - and, finally, submit this transaction on chain using `cardano-wallet transaction submit` 
 
-[Cardano-wallet](https://github.com/input-output-hk/cardano-wallet) binary can be downloaded from its [release page](https://github.com/input-output-hk/cardano-wallet/releases).
+`cardano-address`, `cardano-tx` and `cardano-wallet` CLI utilites can be found on their respective release pages on GitHub.
 
 ### Starting cardano-node and cardano-wallet server
 
